@@ -1,0 +1,59 @@
+{
+  "name": "@sakaliolabs/agentgate",
+  "version": "0.1.0",
+  "description": "ChatGPT-supervised delivery gate for OpenCode workers.",
+  "type": "module",
+  "license": "MIT",
+  "author": "SakalioLabs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SakalioLabs/AgentGate.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.ts",
+      "import": "./dist/plugin.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "SECURITY.md",
+    "docs",
+    "prompts",
+    "examples"
+  ],
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "bun test",
+    "package:smoke": "bun run build && bun scripts/package-smoke.ts",
+    "secrets:scan": "bun scripts/secret-scan.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@opencode-ai/plugin": "^1.17.8",
+    "express": "^5.2.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.19.19",
+    "typescript": "^6.0.3"
+  },
+  "peerDependencies": {
+    "@opencode-ai/plugin": "^1.17.8"
+  },
+  "engines": {
+    "node": ">=22",
+    "bun": ">=1.3"
+  }
+}
