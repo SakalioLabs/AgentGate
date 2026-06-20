@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import type { AgentGateToolContext } from "../src/runtime.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -41,4 +42,14 @@ export async function withDataDir<T>(fn: () => Promise<T>): Promise<T> {
     if (previous === undefined) delete process.env.AGENTGATE_DATA_DIR;
     else process.env.AGENTGATE_DATA_DIR = previous;
   }
+}
+
+export function toolContext(root: string, sessionID: string): AgentGateToolContext {
+  return {
+    sessionID,
+    messageID: "message-test",
+    agent: "agentgate-worker",
+    directory: root,
+    worktree: root,
+  };
 }

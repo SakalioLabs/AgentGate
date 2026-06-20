@@ -25,5 +25,6 @@ describe("verification and evidence", () => {
     const diff = await collectDiff(root, 100000);
     expect(diff.status).toContain("M");
     expect(diff.diffHash).toHaveLength(64);
+    expect(diff.changedFiles).toEqual(["src/index.ts"]);
   });
 });

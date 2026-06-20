@@ -7,5 +7,5 @@
 - No OS sandbox.
 - No arbitrary ChatGPT shell/write/edit tools.
 - Real ChatGPT MCP testing requires a ChatGPT surface with MCP tool support.
-- Real OpenCode worker smoke testing requires a local OpenCode installation and configured worker model.
+- Real OpenCode worker smoke testing requires a local OpenCode installation, configured provider credentials, and configured worker model.
 - Cloudflare quick tunnel support assumes `cloudflared` is already installed.

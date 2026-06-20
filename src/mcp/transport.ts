@@ -22,6 +22,7 @@ export async function startMcpHttpServer(runtime: AgentGateRuntime): Promise<Run
   const transports = new Map<string, StreamableHTTPServerTransport>();
 
   app.get("/setup", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     const remote = req.socket.remoteAddress ?? "";
     if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(remote)) {
       res.status(403).send("Setup is local-only.");

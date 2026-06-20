@@ -4,6 +4,7 @@ import path from "node:path";
 import { tempDir } from "../helpers.js";
 import { assertReadableProjectPath, isSecretPath, resolveInside } from "../../src/policy/path-policy.js";
 import { assertSafeCommand } from "../../src/policy/command-policy.js";
+import { assertWorkerToolCallAllowed } from "../../src/policy/tool-guard.js";
 
 describe("security policy", () => {
   test("blocks secret-like paths", async () => {
@@ -31,5 +32,7 @@ describe("security policy", () => {
     expect(() => assertSafeCommand(["git", "push"])).toThrow("Blocked dangerous command");
     expect(() => assertSafeCommand(["terraform", "apply"])).toThrow();
     expect(() => assertSafeCommand(["node", "--version"])).not.toThrow();
+    expect(() => assertWorkerToolCallAllowed("bash", { command: "git push origin main" })).toThrow("Blocked dangerous command");
+    expect(() => assertWorkerToolCallAllowed("bash", { command: "node --version" })).not.toThrow();
   });
 });

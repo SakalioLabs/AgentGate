@@ -41,7 +41,7 @@ export class TaskStore {
     const task: TaskRecord = {
       ...definition,
       id: randomUUID(),
-      status: "CREATED",
+      status: "PLANNED",
       initialGitStatus: git.status,
       initialDiffHash: git.diffHash,
       cumulativeDiffHash: git.diffHash,

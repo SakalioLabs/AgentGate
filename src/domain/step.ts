@@ -1,10 +1,12 @@
 export const STEP_STATUSES = [
   "PENDING",
   "RUNNING",
+  "NEEDS_INPUT",
   "READY_FOR_REVIEW",
+  "REVISION_REQUESTED",
   "APPROVED",
-  "CHANGES_REQUESTED",
   "REJECTED",
+  "FAILED",
   "INTERRUPTED",
   "CANCELLED",
   "STALE",
@@ -38,6 +40,7 @@ export type StepRecord = StepDefinition & {
   review?: {
     decision: "APPROVE" | "REVISE" | "REJECT";
     reviewerNote: string;
+    issues?: string[] | undefined;
     reviewedAt: string;
   } | undefined;
   startedAt?: string | undefined;

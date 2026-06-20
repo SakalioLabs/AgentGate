@@ -37,14 +37,24 @@ export function assertSafeCommand(argv: readonly string[]): void {
     throw new AgentGateError("empty_command", "Verification command must be a non-empty argv array.");
   }
   const display = commandToDisplay(argv);
-  for (const pattern of DANGEROUS_PATTERNS) {
-    if (pattern.test(display)) {
-      throw new AgentGateError("dangerous_command", `Blocked dangerous command: ${display}`);
-    }
-  }
+  assertNoDangerousCommandText(display);
   const command = argv[0].toLowerCase();
   if (command === "git") return;
   if (!ALLOWED_ROOT_COMMANDS.has(command)) {
     throw new AgentGateError("command_not_allowed", `Command is not allowed by default policy: ${command}`);
+  }
+}
+
+export function assertSafeCommandText(commandText: string): void {
+  const command = commandText.trim();
+  if (!command) throw new AgentGateError("empty_command", "Tool command must be non-empty.");
+  assertNoDangerousCommandText(command);
+}
+
+function assertNoDangerousCommandText(display: string): void {
+  for (const pattern of DANGEROUS_PATTERNS) {
+    if (pattern.test(display)) {
+      throw new AgentGateError("dangerous_command", `Blocked dangerous command: ${display}`);
+    }
   }
 }
