@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": ["@sakaliolabs/agentgate"],
+  "agent": {
+    "agentgate-worker": {
+      "description": "Implements one bounded AgentGate step and submits evidence.",
+      "mode": "subagent",
+      "model": "provider/model-name"
+    }
+  }
+}
