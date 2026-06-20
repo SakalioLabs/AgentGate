@@ -151,7 +151,7 @@ export function createAgentGateMcpServer(runtime: AgentGateRuntime): McpServer {
     "agentgate_update_plan",
     {
       title: "Update Plan",
-      description: "Add or update future, unexecuted steps. Approved, running, and ready-for-review steps are locked.",
+      description: "Add or update future, unexecuted steps. Any executed, running, ready-for-review, or approved step is locked.",
       inputSchema: {
         taskId: z.string().min(1),
         steps: z.array(StepDefinitionSchema),
@@ -206,13 +206,14 @@ export function createAgentGateMcpServer(runtime: AgentGateRuntime): McpServer {
     "agentgate_review_step",
     {
       title: "Review Step",
-      description: "Approve, request revision, or reject a ready step. Approval verifies the current diff hash.",
+      description: "Approve, request revision, or reject a ready step. Every decision verifies the expected current diff hash; revisions require structured issues.",
       inputSchema: {
         taskId: z.string().min(1),
         stepId: z.string().min(1),
         decision: z.enum(["APPROVE", "REVISE", "REJECT"]),
         diffHash: z.string().optional(),
         reviewerNote: z.string().optional(),
+        issues: z.array(z.string().min(1)).optional(),
       },
     },
     async (args) => {
@@ -222,6 +223,7 @@ export function createAgentGateMcpServer(runtime: AgentGateRuntime): McpServer {
         decision: args.decision,
         diffHash: args.diffHash,
         reviewerNote: args.reviewerNote,
+        issues: args.issues,
       });
       return textResult(JSON.stringify(result, null, 2), result);
     },

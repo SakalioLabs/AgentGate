@@ -1,5 +1,5 @@
 import { AgentGateError } from "./errors.js";
-import type { StepRecord } from "./step.js";
+import type { StepDefinition, StepRecord } from "./step.js";
 import type { TaskRecord } from "./task.js";
 
 export function assertUniqueStepIds(steps: readonly { id: string }[]): void {
@@ -56,8 +56,11 @@ export function assertStepExecutable(task: TaskRecord, step: StepRecord): void {
   if (task.activeStep && task.activeStep !== step.id) {
     throw new AgentGateError("task_has_running_step", `Task already has active step ${task.activeStep}`);
   }
-  if (!["PENDING", "CHANGES_REQUESTED", "INTERRUPTED"].includes(step.status)) {
+  if (!["PENDING", "REVISION_REQUESTED", "INTERRUPTED", "STALE", "FAILED"].includes(step.status)) {
     throw new AgentGateError("step_not_executable", `Step ${step.id} is ${step.status}`);
+  }
+  if (step.attempts >= step.maxAttempts) {
+    throw new AgentGateError("max_attempts_reached", `Step ${step.id} reached maxAttempts=${step.maxAttempts}`);
   }
   for (const dep of step.dependsOn) {
     const dependency = findStep(task, dep);
@@ -69,9 +72,37 @@ export function assertStepExecutable(task: TaskRecord, step: StepRecord): void {
 
 export function assertPlanUpdateAllowed(task: TaskRecord, stepId: string): void {
   const step = findStep(task, stepId);
-  if (["RUNNING", "READY_FOR_REVIEW", "APPROVED"].includes(step.status)) {
+  if (step.status !== "PENDING" || step.attempts > 0 || step.evidenceIds.length > 0 || step.review) {
     throw new AgentGateError("step_locked", `Step ${stepId} cannot be modified while ${step.status}`);
   }
+}
+
+export function stepDefinitionFromRecord(step: StepRecord): StepDefinition {
+  return {
+    id: step.id,
+    title: step.title,
+    goal: step.goal,
+    scope: step.scope,
+    allowedPaths: step.allowedPaths,
+    forbiddenPaths: step.forbiddenPaths,
+    acceptanceCriteria: step.acceptanceCriteria,
+    verificationCommands: step.verificationCommands,
+    dependsOn: step.dependsOn,
+    maxAttempts: step.maxAttempts,
+  };
+}
+
+export function deriveTaskStatus(task: TaskRecord): TaskRecord["status"] {
+  if (task.status === "CANCELLED") return "CANCELLED";
+  if (task.steps.every((step) => step.status === "APPROVED")) return "COMPLETED";
+  if (task.steps.some((step) => step.status === "REJECTED")) return "REJECTED";
+  if (task.steps.some((step) => step.status === "FAILED")) return "FAILED";
+  if (task.steps.some((step) => step.status === "NEEDS_INPUT")) return "NEEDS_INPUT";
+  if (task.steps.some((step) => step.status === "RUNNING" || step.status === "REVISION_REQUESTED")) return "RUNNING";
+  if (task.steps.some((step) => step.status === "READY_FOR_REVIEW")) return "WAITING_REVIEW";
+  if (task.steps.some((step) => step.status === "STALE")) return "STALE";
+  if (task.steps.some((step) => step.status === "INTERRUPTED")) return "INTERRUPTED";
+  return "PLANNED";
 }
 
 export function recoverInterruptedTasks(state: { tasks: TaskRecord[] }): number {
@@ -89,6 +120,8 @@ export function recoverInterruptedTasks(state: { tasks: TaskRecord[] }): number 
       task.status = "INTERRUPTED";
       task.activeStep = undefined;
       task.updatedAt = now;
+    } else {
+      task.status = deriveTaskStatus(task);
     }
   }
   return changed;

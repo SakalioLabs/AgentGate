@@ -20,6 +20,6 @@ export function buildWorkerPrompt(task: TaskRecord, step: StepRecord): string {
     "Acceptance criteria:",
     ...step.acceptanceCriteria.map((item) => `- ${item}`),
     "",
-    "When finished, call agentgate_submit_step with a concise summary. If blocked, call agentgate_block_step.",
+    "When finished, call agentgate_submit_step from this same OpenCode session with a concise summary. changedFiles is only your claim; AgentGate will verify actual git diff paths. If blocked, call agentgate_block_step.",
   ].join("\n");
 }

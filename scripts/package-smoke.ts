@@ -11,5 +11,6 @@ const tarball = path.join(root, `${packageJson.name.replace("@", "").replace("/"
 await cp(tarball, path.join(temp, path.basename(tarball)));
 await $`bun init -y`.cwd(temp).quiet();
 await $`bun add ${path.join(temp, path.basename(tarball))}`.cwd(temp);
-await $`bun -e "import('@sakaliolabs/agentgate').then((m)=>{ if(!m.AgentGateRuntime) process.exit(1); })"`.cwd(temp);
+await $`bun -e "import('@sakaliolabs/agentgate').then((m)=>{ if(!m.default?.server || !m.server) process.exit(1); })"`.cwd(temp);
+await $`bun -e "import('@sakaliolabs/agentgate/sdk').then((m)=>{ if(!m.AgentGateRuntime || !m.FakeOpenCodeAdapter) process.exit(1); })"`.cwd(temp);
 console.log("Package smoke test passed.");

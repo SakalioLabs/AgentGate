@@ -21,10 +21,13 @@ flowchart TD
 - Runtime owns project id, config, token, store, adapter, evidence, and review transitions.
 - Store persists task state outside the repository.
 - Project tools enforce realpath containment, secret path blocking, binary blocking, and bounded output.
-- Adapter isolates OpenCode SDK calls from domain logic.
-- Evidence collector records verification results, git status, diff, and diff hash.
+- Adapter isolates typed OpenCode SDK calls from domain logic: create session, prompt, status, diff, and abort.
+- Plugin tools validate OpenCode `ToolContext.sessionID` before accepting worker submissions.
+- Evidence collector records verification results, git status, actual changed paths, diff, and diff hash.
 - Review gate prevents approval when the current diff hash differs from the reviewed hash.
 
 ## OpenCode API Notes
 
-The implementation was checked against `@opencode-ai/plugin@1.17.8`. The plugin package exports a `Plugin` function that receives `client`, `project`, `directory`, `worktree`, `serverUrl`, and `$`, and returns hooks plus optional custom tools. AgentGate keeps SDK calls in `src/opencode/adapter.ts` so future OpenCode API changes are localized.
+The implementation was checked against `@opencode-ai/plugin@1.17.8`. The plugin package loads a default export object with `server()`, so the package root exports only the OpenCode plugin module. Runtime APIs live under `@sakaliolabs/agentgate/sdk`.
+
+Detailed checked notes are in `docs/opencode-api-notes.md`.

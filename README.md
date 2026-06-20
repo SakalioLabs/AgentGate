@@ -11,13 +11,15 @@ AgentGate is not another coding agent. ChatGPT owns planning and review. OpenCod
 This repository contains the v0.1 implementation. It includes:
 
 - OpenCode plugin entrypoint with `@opencode-ai/plugin@1.17.8` compatible exports.
+- Package root export is the OpenCode plugin module; runtime APIs are exported from `@sakaliolabs/agentgate/sdk`.
 - Token-protected Streamable HTTP MCP endpoint bound to `127.0.0.1` by default.
 - Per-project token and task state stored in the user data directory, not the repository.
 - Read-only project context, search, and file read tools for ChatGPT.
 - Structured task planning, plan update, single-step execution, evidence retrieval, review, and cancellation tools.
-- Worker-side `agentgate_submit_step` and `agentgate_block_step` tools.
+- Worker-side `agentgate_submit_step` and `agentgate_block_step` tools authenticated against the real OpenCode session context.
+- Real git diff/status evidence; worker-reported `changedFiles` is recorded only as a claim.
 - Verification commands executed as argv arrays with `shell: false`.
-- Diff hash approval gate and restart recovery from `RUNNING` to `INTERRUPTED`.
+- Diff hash approval gate, true revision prompts back into the existing worker session, and restart recovery from `RUNNING` to `INTERRUPTED`.
 - Unit and integration tests, GitHub Actions CI, package smoke test, and documentation.
 
 ## Compared With CodexPro And DevSpace
@@ -30,8 +32,8 @@ AgentGate does not choose models, implement code directly, merge work, deploy, p
 
 1. ChatGPT reads project context.
 2. ChatGPT creates a structured task with small steps.
-3. AgentGate starts one OpenCode worker step.
-4. The worker edits and submits evidence.
+3. AgentGate creates one managed OpenCode worker session and admits the step prompt.
+4. The worker edits and calls `agentgate_submit_step` from that same session.
 5. AgentGate runs verification and captures diff evidence.
 6. ChatGPT reviews the real diff hash and verification result.
 7. Only approved dependencies allow the next step to run.
@@ -90,7 +92,7 @@ Do not store MCP tokens, GitHub tokens, provider API keys, tunnel secrets, or OA
 
 1. Configure the plugin in `opencode.jsonc`.
 2. Start OpenCode in the project.
-3. Open the local setup page printed by the plugin: `http://127.0.0.1:<port>/setup`.
+3. Use the `agentgate_setup` OpenCode tool or the OpenCode log entry to find the local setup page: `http://127.0.0.1:<port>/setup`.
 4. Copy the MCP URL.
 5. In ChatGPT Developer Mode or MCP app settings, create a Server URL connection.
 6. Use `Authorization: Bearer <project-token>` when supported. Query token mode is supported for compatibility, but URLs containing tokens can leak through browser and proxy history.
@@ -124,8 +126,12 @@ ChatGPT-facing tools:
 
 Worker-facing OpenCode tools:
 
+- `agentgate_setup`
+- `agentgate_status`
 - `agentgate_submit_step`
 - `agentgate_block_step`
+
+`agentgate_execute_step` returns `RUNNING` after the OpenCode prompt is accepted. Its optional `waitMs` only waits for a real `agentgate_submit_step` call; it does not imply worker completion.
 
 ## Recovery
 
@@ -133,7 +139,7 @@ On startup, any persisted `RUNNING` step becomes `INTERRUPTED`. AgentGate does n
 
 ## Security Boundary
 
-AgentGate is an application-layer control, not an OS sandbox. Users can still modify files from another terminal, disable the plugin, or bypass OpenCode. AgentGate detects drift with diff hashes and blocks known dangerous worker commands such as `git push`, `git reset`, `git clean`, publish, deploy, and infrastructure apply commands.
+AgentGate is an application-layer control, not an OS sandbox. Users can still modify files from another terminal, disable the plugin, or bypass OpenCode. AgentGate detects drift with diff hashes, checks scope against actual git changes, and blocks known dangerous worker shell commands such as `git push`, `git reset`, `git clean`, publish, deploy, and infrastructure apply commands through OpenCode `tool.execute.before`.
 
 ChatGPT does not receive arbitrary write or shell tools from AgentGate.
 
@@ -153,4 +159,4 @@ bun run package:smoke
 bun run secrets:scan
 ```
 
-Real ChatGPT MCP and real OpenCode worker smoke tests require a local OpenCode installation and a ChatGPT surface that can connect to MCP tools.
+Real ChatGPT MCP and real OpenCode worker smoke tests require a local OpenCode installation, configured provider credentials, and a ChatGPT surface that can connect to MCP tools.

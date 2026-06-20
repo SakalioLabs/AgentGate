@@ -1,13 +1,16 @@
 import type { StepDefinition, StepRecord } from "./step.js";
 
 export const TASK_STATUSES = [
-  "CREATED",
+  "PLANNED",
   "RUNNING",
-  "READY_FOR_REVIEW",
-  "COMPLETED",
-  "CANCELLED",
+  "WAITING_REVIEW",
+  "NEEDS_INPUT",
   "INTERRUPTED",
   "STALE",
+  "COMPLETED",
+  "FAILED",
+  "REJECTED",
+  "CANCELLED",
 ] as const;
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];

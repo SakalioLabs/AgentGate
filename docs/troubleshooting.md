@@ -16,6 +16,14 @@ By default, AgentGate requires a clean worktree at task start. Commit or stash u
 
 Dependencies must be `APPROVED`. Only one step per task may be running.
 
+## Step Stays Running After Execute
+
+This is expected. `agentgate_execute_step` only starts the worker session. Completion requires the worker to call `agentgate_submit_step` from the same OpenCode session.
+
+## Submit Step Is Rejected
+
+The submit tool only works from the managed OpenCode session for the active step. It also validates actual git changed paths against the step scope; changing `changedFiles` in the tool arguments cannot bypass scope checks.
+
 ## Approval Fails
 
 The diff hash changed after evidence was captured. Review the new diff and rerun or resubmit the step.
